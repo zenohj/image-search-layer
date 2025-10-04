@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Image Search Layer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <h1>Image Search</h1>
+  <input type="text" id="searchInput" placeholder="Search images..." />
+  <button id="searchBtn">Search</button>
+  <button id="recentBtn">Recent Searches</button>
+  <div id="results"></div>
+
+  <script>
+    const searchBtn = document.getElementById('searchBtn');
+    const recentBtn = document.getElementById('recentBtn');
+    const resultsDiv = document.getElementById('results');
+
+    searchBtn.onclick = () => {
+      const query = document.getElementById('searchInput').value;
+      fetch(`/api/imagesearch/${query}`)
+        .then(res => res.json())
+        .then(data => {
+          resultsDiv.innerHTML = data.map(item => `
+            <div>
+              <img src="${item.imageUrl}" alt="${item.description}" width="200" />
+              <p>${item.description}</p>
+              <a href="${item.pageUrl}" target="_blank">View Page</a>
+            </div>
+          `).join('');
+        });
+    };
+
+    recentBtn.onclick = () => {
+      fetch('/api/latest/imagesearch')
+        .then(res => res.json())
+        .then(data => {
+          resultsDiv.innerHTML = data.map(item => `
+            <p><strong>${item.term}</strong> — ${new Date(item.when).toLocaleString()}</p>
+          `).join('');
+        });
+    };
+  </script>
+</body>
+</html>
